@@ -1,0 +1,609 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #app {
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 25%, #ffeaa7 50%, #dda0f7 75%, #a8edea 100%);
+    background-size: 400% 400%;
+    animation: bgShift 8s ease infinite;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes bgShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .floating-emoji {
+    position: fixed;
+    font-size: 24px;
+    opacity: 0.15;
+    animation: floatUp 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes floatUp {
+    0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.15; }
+    50% { transform: translateY(-20px) rotate(10deg); opacity: 0.25; }
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .card {
+    background: rgba(255,255,255,0.92);
+    border-radius: 24px;
+    padding: 32px 28px;
+    max-width: 540px;
+    margin: 0 auto;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.6);
+    border-radius: 50px;
+    height: 10px;
+    max-width: 540px;
+    margin: 0 auto 20px;
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, #f093fb, #f5576c);
+    transition: width 0.5s ease;
+  }
+
+  .game-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: #e75480;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .game-subtitle {
+    font-size: 14px;
+    color: #999;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .sweet-message {
+    background: linear-gradient(135deg, #ffecd2, #fcb69f);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #d63369;
+    margin-bottom: 20px;
+    animation: popIn 0.4s ease;
+    line-height: 1.5;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    70% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: #111 !important;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(245,87,108,0.35);
+  }
+
+  .btn:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(245,87,108,0.45); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-outline {
+    background: white;
+    color: #e75480 !important;
+    border: 2px solid #f093fb;
+    box-shadow: none;
+  }
+
+  .btn-outline:hover { background: #fff0f8; }
+
+  /* === WELCOME === */
+  #welcome .big-emoji { font-size: 72px; text-align: center; display: block; margin-bottom: 16px; animation: bounce 1.5s ease infinite; }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  #welcome h1 { font-family: 'Fredoka One', cursive; font-size: 36px; color: #e75480; text-align: center; margin-bottom: 8px; }
+  #welcome p { text-align: center; font-size: 16px; color: #888; line-height: 1.6; margin-bottom: 24px; }
+  #welcome .center { text-align: center; }
+
+  /* === GAME 1: Balloon Pop === */
+  .balloon-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .balloon {
+    font-size: 36px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.5);
+    user-select: none;
+  }
+  .balloon:hover { transform: scale(1.2); }
+  .balloon.popped { visibility: hidden; }
+
+  .score-display {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #e75480;
+    margin-bottom: 8px;
+  }
+
+  .timer-bar-wrap {
+    background: #ffe0ea;
+    border-radius: 50px;
+    height: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f5576c, #f093fb);
+    border-radius: 50px;
+    transition: width 0.1s linear;
+  }
+
+  /* === GAME 2: Emoji Match === */
+  .emoji-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .emoji-opt {
+    background: rgba(255,255,255,0.7);
+    border: 2px solid #f0c0d0;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 32px;
+    transition: all 0.2s;
+  }
+  .emoji-opt:hover { background: #fff0f8; border-color: #f093fb; transform: scale(1.03); }
+  .emoji-opt.correct { background: #d4edda; border-color: #28a745; animation: correctFlash 0.3s ease; }
+  .emoji-opt.wrong { background: #ffe0e0; border-color: #e74c3c; animation: shake 0.3s ease; }
+  @keyframes correctFlash { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+
+  .question-display {
+    text-align: center;
+    font-size: 60px;
+    margin: 12px 0;
+    animation: popIn 0.3s ease;
+  }
+
+  .q-text {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #888;
+    margin-bottom: 4px;
+  }
+
+  /* === GAME 3: Heart Catch === */
+  #heartField {
+    position: relative;
+    height: 240px;
+    background: rgba(255,255,255,0.4);
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    margin: 16px 0;
+    user-select: none;
+  }
+
+  .heart-item {
+    position: absolute;
+    font-size: 28px;
+    cursor: pointer;
+    animation: floatHeart 2s ease-in-out infinite;
+    transition: transform 0.1s;
+    user-select: none;
+  }
+  .heart-item:hover { transform: scale(1.3); }
+  @keyframes floatHeart {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-8px) rotate(5deg); }
+  }
+
+  .bad-item {
+    position: absolute;
+    font-size: 28px;
+    cursor: pointer;
+    animation: floatHeart 1.8s ease-in-out infinite reverse;
+    user-select: none;
+  }
+
+  /* === FINAL NOTE === */
+  #finalNote .note-bg {
+    background: linear-gradient(135deg, #fff9c4, #ffe0b2);
+    border-radius: 20px;
+    padding: 28px 24px;
+    border: 3px solid #ffca28;
+    box-shadow: 0 4px 20px rgba(255,200,0,0.3);
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  #finalNote .note-text {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #5d4037;
+    line-height: 1.8;
+    position: relative;
+    z-index: 1;
+    white-space: pre-line;
+  }
+
+  #finalNote .note-from {
+    text-align: right;
+    font-size: 14px;
+    font-weight: 800;
+    color: #e75480;
+    margin-top: 12px;
+  }
+
+  #finalNote h1 { font-family: 'Fredoka One', cursive; font-size: 30px; color: #e75480; text-align: center; margin-bottom: 20px; }
+
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear infinite;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .stars-row { text-align: center; font-size: 24px; margin-bottom: 16px; }
+  .game-num { text-align: center; font-size: 13px; color: #aaa; font-weight: 600; margin-bottom: 16px; }
+</style>
+
+<div id="app">
+  <div class="floating-emoji" style="left:5%;top:10%;animation-delay:0s">🌸</div>
+  <div class="floating-emoji" style="left:90%;top:20%;animation-delay:1s">💫</div>
+  <div class="floating-emoji" style="left:15%;top:80%;animation-delay:2s">🌈</div>
+  <div class="floating-emoji" style="left:80%;top:70%;animation-delay:3s">✨</div>
+  <div class="floating-emoji" style="left:50%;top:5%;animation-delay:0.5s">🦋</div>
+
+  <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <!-- WELCOME -->
+  <div id="welcome" class="screen active">
+    <div class="card">
+      <span class="big-emoji">🎀</span>
+      <h1>Merhaba Gülüşü Güzel Sılaa!</h1>
+      <p>Bugün moralin biraz bozukmuş duydum 🥺<br>
+      Sana özel mini oyunlar hazırladım!<br>
+      Her oyundan sonra seni bekleyen tatlı bir sürpriz var 🎁</p>
+      <div class="center">
+        <button class="btn" onclick="startGame(1)">Haydi başlayalım! 🌟</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 1: Balloon Pop -->
+  <div id="game1" class="screen">
+    <div class="card">
+      <div class="game-title">🎈 Balon Patlatma!</div>
+      <div class="game-subtitle">15 saniyede kaç balon patlatabileceğini gör!</div>
+      <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBar1" style="width:100%"></div></div>
+      <div class="score-display" id="score1">Patlat: 0</div>
+      <div class="balloon-grid" id="balloonGrid"></div>
+      <div class="center" id="g1startBtn">
+        <button class="btn" onclick="startBalloon()">Başla! 🎈</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWEET 1 -->
+  <div id="sweet1" class="screen">
+    <div class="card">
+      <div class="stars-row">⭐⭐⭐</div>
+      <div class="sweet-message" id="sweetMsg1"></div>
+      <div class="center">
+        <button class="btn" onclick="startGame(2)">Sonraki oyun 🎮</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 2: Emoji Match -->
+  <div id="game2" class="screen">
+    <div class="card">
+      <div class="game-title">🎯 Emoji Bul!</div>
+      <div class="game-subtitle">Hangi emoji eşleşiyor? 5 soruyu cevapla!</div>
+      <div class="game-num" id="questionNum">Soru 1/5</div>
+      <div class="q-text">Bu emojiyle eşleşen hangisi?</div>
+      <div class="question-display" id="questionEmoji">🌸</div>
+      <div class="emoji-options" id="emojiOptions"></div>
+    </div>
+  </div>
+
+  <!-- SWEET 2 -->
+  <div id="sweet2" class="screen">
+    <div class="card">
+      <div class="stars-row">⭐⭐⭐⭐</div>
+      <div class="sweet-message" id="sweetMsg2"></div>
+      <div class="center">
+        <button class="btn" onclick="startGame(3)">Son oyun! 🌈</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME 3: Heart Catch -->
+  <div id="game3" class="screen">
+    <div class="card">
+      <div class="game-title">💖 Kalpleri Topla!</div>
+      <div class="game-subtitle">Kalplere tıkla, üzgün yüzlerden kaç! 20 sn</div>
+      <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBar3" style="width:100%"></div></div>
+      <div class="score-display" id="score3">Kalp: 0</div>
+      <div id="heartField"></div>
+      <div class="center" id="g3startBtn">
+        <button class="btn" onclick="startHearts()">Başla! 💖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWEET 3 -->
+  <div id="sweet3" class="screen">
+    <div class="card">
+      <div class="stars-row">⭐⭐⭐⭐⭐</div>
+      <div class="sweet-message" id="sweetMsg3"></div>
+      <div class="center">
+        <button class="btn" onclick="showFinal()">Son sürpriz 🎁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL NOTE -->
+  <div id="finalNote" class="screen">
+    <div class="card">
+      <div class="stars-row">🎉🎀🎉</div>
+      <h1>Feyzü'den Sana 💌</h1>
+      <div class="note-bg">
+        <div class="note-text" id="finalNoteText"></div>
+        <div class="note-from">— Feyzü 🩷</div>
+      </div>
+      <div class="center">
+        <button class="btn" onclick="restartAll()">Tekrar oyna 🔄</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const sweetMessages = [
+  "🌸 Gülüşü güzel Sılaa! O gülüşün güneş gibi! Şu an biraz gizlesen de, o gülüş hiç kaybolmaz çünkü sen ışığın ta kendisisin! ✨",
+  "🌈 Gülüşü güzel Sılaa! Üzgün bir sen hayal etmek bile imkânsız çünkü sen doğuştan mutluluk saçıyorsun! 💫",
+  "💖 Gülüşü güzel Sılaa! Her oyunu geçtin çünkü sen her şeyin üstesinden gelirsin! Hayat da bundan farklı değil! 🦋"
+];
+
+const finalNote = `Eğer benimle arkadaşsan moral düşüklüğü ya da mod düşüklüğü yaşayamazsın — bu böyle bilineee!! 😤
+
+Hep güleceksin ki o güzel gülüşünü görüp ben de mutlu olayım. 😊
+
+Hep mutlu olacaksınn kii bu salak Feyzü de mutlu olsun! 🥹
+
+O yüzdeeen şimdiii... üzgün yüz yerine mutlu yüzlü bir Sheeelaa görmek istiyoruuum!!! 🌸💕`;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateProgress(pct) {
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function startGame(n) {
+  updateProgress((n-1)/3*100);
+  if(n === 1) { showScreen('game1'); setupBalloons(); }
+  else if(n === 2) { showScreen('game2'); setupEmojiGame(); }
+  else if(n === 3) { showScreen('game3'); setupHearts(); }
+}
+
+// ===== GAME 1: BALLOONS =====
+let balloonScore = 0, balloonTimer = null;
+
+function setupBalloons() {
+  balloonScore = 0;
+  document.getElementById('score1').textContent = 'Patlat: 0';
+  document.getElementById('timerBar1').style.width = '100%';
+  const grid = document.getElementById('balloonGrid');
+  grid.innerHTML = '';
+  const emojis = ['🎈','🎉','🌟','🦋','🌸','💖','🎀','⭐','🌈','🍭',
+                   '🎈','🎊','💫','🌺','🎈','🎈','🎈','🎈','🦄','🍀'];
+  emojis.forEach(e => {
+    const d = document.createElement('div');
+    d.className = 'balloon';
+    d.textContent = e;
+    d.onclick = function(){ if(!this.classList.contains('popped')){ this.classList.add('popped'); balloonScore++; document.getElementById('score1').textContent = 'Patlat: '+balloonScore; } };
+    grid.appendChild(d);
+  });
+  document.getElementById('g1startBtn').style.display = 'block';
+}
+
+function startBalloon() {
+  document.getElementById('g1startBtn').style.display = 'none';
+  let elapsed = 0;
+  balloonTimer = setInterval(() => {
+    elapsed += 100;
+    document.getElementById('timerBar1').style.width = Math.max(0,(1-elapsed/15000)*100)+'%';
+    if(elapsed >= 15000) { clearInterval(balloonTimer); showSweet(1); }
+  }, 100);
+}
+
+// ===== GAME 2: EMOJI MATCH =====
+const emojiSets = [
+  { q:'🌸', a:'🌸', opts:['🌺','🌸','🌼','🌻'] },
+  { q:'🦋', a:'🦋', opts:['🐝','🦗','🦋','🐛'] },
+  { q:'💖', a:'💖', opts:['💗','💓','💖','💝'] },
+  { q:'🌈', a:'🌈', opts:['⛅','🌤','🌈','🌧'] },
+  { q:'🎀', a:'🎀', opts:['🎁','🎀','🎊','🎉'] }
+];
+let emojiQ = 0;
+
+function setupEmojiGame() {
+  emojiQ = 0;
+  showEmojiQuestion();
+}
+
+function showEmojiQuestion() {
+  if(emojiQ >= emojiSets.length) { showSweet(2); return; }
+  const q = emojiSets[emojiQ];
+  document.getElementById('questionNum').textContent = `Soru ${emojiQ+1}/5`;
+  document.getElementById('questionEmoji').textContent = q.q;
+  const opts = document.getElementById('emojiOptions');
+  opts.innerHTML = '';
+  [...q.opts].sort(() => Math.random()-0.5).forEach(e => {
+    const d = document.createElement('div');
+    d.className = 'emoji-opt';
+    d.textContent = e;
+    d.onclick = function() {
+      if(e === q.a) {
+        this.classList.add('correct');
+        setTimeout(()=>{ emojiQ++; showEmojiQuestion(); }, 600);
+      } else {
+        this.classList.add('wrong');
+        setTimeout(()=>this.classList.remove('wrong'), 400);
+      }
+    };
+    opts.appendChild(d);
+  });
+}
+
+// ===== GAME 3: HEARTS =====
+let heartScore = 0, heartTimer = null, heartInterval = null;
+
+function setupHearts() {
+  heartScore = 0;
+  document.getElementById('score3').textContent = 'Kalp: 0';
+  document.getElementById('timerBar3').style.width = '100%';
+  document.getElementById('heartField').innerHTML = '';
+  document.getElementById('g3startBtn').style.display = 'block';
+}
+
+function startHearts() {
+  document.getElementById('g3startBtn').style.display = 'none';
+  spawnHeartItems();
+  let elapsed = 0;
+  heartTimer = setInterval(() => {
+    elapsed += 100;
+    document.getElementById('timerBar3').style.width = Math.max(0,(1-elapsed/20000)*100)+'%';
+    if(elapsed >= 20000) { clearInterval(heartTimer); clearInterval(heartInterval); showSweet(3); }
+  }, 100);
+  heartInterval = setInterval(spawnHeartItems, 2000);
+}
+
+function spawnHeartItems() {
+  const field = document.getElementById('heartField');
+  field.innerHTML = '';
+  const hearts = ['💖','💗','💓','💕','❤️','🩷','💝'];
+  const bads = ['😔','😢','😞'];
+  for(let i=0;i<8;i++) {
+    const d = document.createElement('div');
+    d.className = 'heart-item';
+    d.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+    d.style.left = Math.random()*85+'%';
+    d.style.top = Math.random()*80+'%';
+    d.style.animationDelay = (Math.random()*2)+'s';
+    d.onclick = function(e){ e.stopPropagation(); heartScore++; document.getElementById('score3').textContent='Kalp: '+heartScore; this.remove(); };
+    field.appendChild(d);
+  }
+  for(let i=0;i<3;i++) {
+    const d = document.createElement('div');
+    d.className = 'bad-item';
+    d.textContent = bads[Math.floor(Math.random()*bads.length)];
+    d.style.left = Math.random()*85+'%';
+    d.style.top = Math.random()*80+'%';
+    d.onclick = function(e){ e.stopPropagation(); if(heartScore>0) heartScore--; document.getElementById('score3').textContent='Kalp: '+heartScore; this.remove(); };
+    field.appendChild(d);
+  }
+}
+
+function showSweet(n) {
+  updateProgress(n/3*100);
+  document.getElementById('sweetMsg'+n).textContent = sweetMessages[n-1];
+  showScreen('sweet'+n);
+}
+
+function showFinal() {
+  updateProgress(100);
+  document.getElementById('finalNoteText').textContent = finalNote;
+  showScreen('finalNote');
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#f093fb','#f5576c','#ffd700','#00fa9a','#87ceeb','#ff69b4'];
+  for(let i=0;i<40;i++) {
+    setTimeout(()=>{
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random()*100+'vw';
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration = (2+Math.random()*3)+'s';
+      c.style.animationDelay = (Math.random()*2)+'s';
+      c.style.width = (6+Math.random()*10)+'px';
+      c.style.height = (6+Math.random()*10)+'px';
+      c.style.borderRadius = Math.random()>0.5?'50%':'2px';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(), 5000);
+    }, i*80);
+  }
+}
+
+function restartAll() {
+  document.getElementById('progressWrap').style.display = 'none';
+  showScreen('welcome');
+}
+</script>
